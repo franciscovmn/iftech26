@@ -24,6 +24,8 @@ workflows/   exports sanitizados para importar no n8n
 
 Os exports não contêm credenciais. Campos com `CONFIGURE_`, `SELECIONE_`, `SEU_` ou `SUA_` exigem configuração após a importação.
 
+Leia [workflows/README.md](workflows/README.md) antes de executar um workflow. O guia informa a credencial de cada nó, os campos substituídos e as colunas das Data Tables.
+
 ## Importar no n8n
 
 1. Abra um workflow novo no n8n.
