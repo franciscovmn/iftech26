@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>IFTech 2026 — O Novo Desenvolvedor</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --panel: #11151c;
+      --panel-2: #171c24;
+      --ink: #f5f1e8;
+      --muted: #9aa3b2;
+      --line: #2b323e;
+      --orange: #ff6b35;
+      --lime: #c7f34f;
+      --green: #47d597;
+      --red: #ff5d6c;
+      --accent: var(--orange);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #050609; color: var(--ink); }
+    body {
+      overflow: hidden;
+      font-family: "Avenir Next", Avenir, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .skip-nav {
+      position: fixed; left: 1rem; top: -5rem; z-index: 99;
+      padding: .7rem 1rem; background: var(--lime); color: var(--bg); border-radius: .5rem;
+    }
+    .skip-nav:focus { top: 1rem; }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9; opacity: .36;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(199,243,79,.04), transparent 28%),
+        radial-gradient(circle at 82% 72%, rgba(255,107,53,.055), transparent 31%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 4px);
+      mix-blend-mode: screen;
+    }
+    #main {
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.2rem;
+    }
+    #deck { display: contents; }
+    .slide {
+      --accent: var(--orange);
+      container-type: size;
+      display: none;
+      position: relative;
+      width: min(calc(100vw - 2.4rem), calc((100dvh - 2.4rem) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      isolation: isolate;
+      padding: 5.1cqw 5.8cqw 4.8cqw;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: min(1.25rem, 1.4cqw);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px) 0 0 / 6.25cqw 100%,
+        linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px) 0 0 / 100% 6.25cqw,
+        radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 28%),
+        var(--bg);
+      box-shadow: 0 2.5rem 8rem rgba(0,0,0,.55);
+    }
+    .slide::before {
+      content: "";
+      position: absolute; width: 26cqw; height: 26cqw; right: -14cqw; top: -17cqw;
+      border: .14cqw solid color-mix(in srgb, var(--accent) 45%, transparent);
+      border-radius: 50%; z-index: -1;
+      box-shadow: 0 0 0 3.2cqw color-mix(in srgb, var(--accent) 3%, transparent);
+    }
+    .slide::after {
+      content: ""; position: absolute; left: 0; bottom: 0; height: .42cqw; width: 24cqw;
+      background: linear-gradient(90deg, var(--accent), transparent); z-index: 3;
+    }
+    .slide.active { display: flex; flex-direction: column; animation: enter .48s var(--ease) both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(1.2rem) scale(.988); } }
+    .slide-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+      margin-bottom: 1.65cqw;
+    }
+    .eyebrow, .time, .pill, .node strong, .kicker, th, .shortcut, .tiny {
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      letter-spacing: .11em; text-transform: uppercase;
+    }
+    .eyebrow { color: var(--accent); font-size: 1.02cqw; font-weight: 800; }
+    .time { color: var(--muted); font-size: .77cqw; white-space: nowrap; }
+    .slide-no { color: var(--ink); margin-left: .65cqw; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 5.35cqw; line-height: .92; letter-spacing: -.055em; max-width: 12ch; }
+    h2 { font-size: 3.45cqw; line-height: 1.02; letter-spacing: -.04em; max-width: 18ch; }
+    h3 { font-size: 1.62cqw; line-height: 1.1; }
+    .subtitle { margin-top: .7cqw; color: var(--muted); font-size: 1.27cqw; line-height: 1.38; max-width: 66ch; }
+    .content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+    .accent { color: var(--accent); }
+    .lime { color: var(--lime); }
+    .orange { color: var(--orange); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .muted { color: var(--muted); }
+    .grid-2, .grid-3, .grid-4, .grid-5, .grid-6 { display: grid; gap: 1.15cqw; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .grid-6 { grid-template-columns: repeat(6, 1fr); }
+    .card {
+      position: relative; padding: 1.35cqw;
+      border: .1cqw solid color-mix(in srgb, var(--card-accent, var(--accent)) 48%, var(--line));
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 46%), var(--panel);
+      border-radius: .8cqw;
+      box-shadow: 0 1.2cqw 2.4cqw rgba(0,0,0,.18);
+    }
+    .card h3 { margin: .75cqw 0 .55cqw; }
+    .card p, .body-copy { color: var(--muted); font-size: 1.16cqw; line-height: 1.42; }
+    .number {
+      font: 800 1.4cqw/1 Menlo, monospace; color: var(--card-accent, var(--accent));
+      letter-spacing: -.04em;
+    }
+    .pill {
+      display: inline-flex; width: fit-content; align-items: center; min-height: 2.1cqw;
+      padding: .42cqw .78cqw; border: .08cqw solid currentColor; border-radius: 99px;
+      color: var(--pill, var(--accent)); background: color-mix(in srgb, var(--pill, var(--accent)) 9%, transparent);
+      font-size: .7cqw; font-weight: 800;
+    }
+    .quote {
+      border-left: .34cqw solid var(--accent); padding: .5cqw 0 .5cqw 1.15cqw;
+      font-size: 1.65cqw; line-height: 1.25; font-weight: 650;
+    }
+    .flow {
+      display: flex; align-items: center; justify-content: center; gap: 1.7cqw; width: 100%;
+    }
+    .node {
+      position: relative; min-width: 10.5cqw; padding: 1.2cqw 1cqw 1cqw;
+      border: .1cqw solid color-mix(in srgb, var(--node-accent, var(--accent)) 58%, var(--line));
+      border-radius: .7cqw; text-align: center; background: var(--panel);
+      box-shadow: inset 0 .2cqw 0 color-mix(in srgb, var(--node-accent, var(--accent)) 76%, transparent);
+    }
+    .node::after {
+      content: "→"; position: absolute; right: -1.45cqw; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font: 700 1.1cqw/1 Menlo, monospace;
+    }
+    .node:last-child::after { display: none; }
+    .node strong { display: block; color: var(--node-accent, var(--accent)); font-size: .82cqw; }
+    .node span { display: block; margin-top: .48cqw; color: var(--muted); font-size: .83cqw; }
+    .node .badge {
+      position: absolute; top: -.72cqw; left: .7cqw; display: grid; place-items: center;
+      min-width: 1.48cqw; height: 1.48cqw; padding: 0 .3cqw; border-radius: .38cqw;
+      background: var(--node-accent, var(--accent)); color: var(--bg); font: 800 .58cqw/1 Menlo, monospace;
+    }
+    .branch { display: grid; grid-template-columns: 23cqw 1fr; gap: 2cqw; align-items: center; }
+    .branch-lines { display: grid; gap: 1.2cqw; }
+    .branch-card { display: grid; grid-template-columns: 11cqw 1fr; align-items: center; gap: 1cqw; }
+    .code {
+      min-height: 20cqw; padding: 1.45cqw 1.5cqw; white-space: pre-wrap;
+      border: .1cqw solid var(--code-accent, var(--line)); border-radius: .72cqw;
+      background: #0c0f14; color: #d9e1ee; font: 1.03cqw/1.55 Menlo, Monaco, Consolas, monospace;
+      box-shadow: inset 0 .23cqw 0 color-mix(in srgb, var(--code-accent, var(--line)) 76%, transparent);
+    }
+    .terminal {
+      overflow: hidden; border: .1cqw solid var(--line); border-radius: .85cqw; background: #0b0e13;
+      box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,.38);
+    }
+    .terminal-bar { display: flex; align-items: center; gap: .45cqw; padding: .72cqw 1cqw; border-bottom: .1cqw solid var(--line); }
+    .dot { width: .65cqw; height: .65cqw; border-radius: 50%; background: var(--muted); }
+    .terminal-body { padding: 1.4cqw; display: grid; gap: .85cqw; }
+    .message { max-width: 79%; padding: .75cqw 1cqw; border-radius: .7cqw; font-size: 1.08cqw; line-height: 1.35; }
+    .message.user { justify-self: end; background: color-mix(in srgb, var(--lime) 12%, var(--panel)); border: .08cqw solid color-mix(in srgb, var(--lime) 45%, var(--line)); }
+    .message.bot { background: var(--panel-2); border: .08cqw solid var(--line); }
+    .metric { display: flex; align-items: baseline; gap: .65cqw; }
+    .metric strong { color: var(--accent); font: 800 4.4cqw/.9 Menlo, monospace; letter-spacing: -.08em; }
+    .metric span { color: var(--muted); font-size: 1.05cqw; }
+    .timeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: .9cqw; position: relative; padding-top: 2.3cqw; }
+    .timeline::before { content: ""; position: absolute; left: 4%; right: 4%; top: 3.05cqw; height: .12cqw; background: var(--line); }
+    .stage { position: relative; text-align: center; padding-top: 2.4cqw; }
+    .stage::before {
+      content: ""; position: absolute; top: .35cqw; left: 50%; translate: -50%;
+      width: 1.2cqw; height: 1.2cqw; border: .12cqw solid var(--stage-accent, var(--accent));
+      border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 .35cqw color-mix(in srgb, var(--stage-accent, var(--accent)) 11%, transparent);
+    }
+    .stage time { display: block; color: var(--stage-accent, var(--accent)); font: 800 .8cqw/1 Menlo, monospace; }
+    .stage strong { display: block; margin-top: .85cqw; font: 800 .78cqw/1.2 Menlo, monospace; letter-spacing: .08em; }
+    .stage small { display: block; margin-top: .45cqw; color: var(--muted); font-size: .74cqw; line-height: 1.3; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.05cqw; }
+    th, td { padding: .83cqw 1cqw; text-align: left; border-bottom: .08cqw solid var(--line); }
+    th { color: var(--accent); font-size: .72cqw; }
+    td { color: var(--muted); }
+    td:first-child { color: var(--ink); font-weight: 650; }
+    .hero { justify-content: center; }
+    .hero .word-2 { color: var(--orange); font-size: 6.15cqw; }
+    .hero-copy { margin-top: 2cqw; font-size: 1.5cqw; font-weight: 650; max-width: 38cqw; }
+    .hero-meta { margin-top: 2.3cqw; color: var(--muted); font: .78cqw/1.6 Menlo, monospace; letter-spacing: .08em; }
+    .hero-graph { position: absolute; right: 5.2cqw; top: 12cqw; width: 32cqw; height: 30cqw; }
+    .hero-graph .node { position: absolute; width: 11.7cqw; }
+    .hero-graph .node::after { display: none; }
+    .hero-graph .node:nth-of-type(3) { left: 0; top: 0; }
+    .hero-graph .node:nth-of-type(4) { right: 0; top: 7.3cqw; }
+    .hero-graph .node:nth-of-type(5) { left: 2.5cqw; bottom: 2cqw; }
+    .hero-graph .connector { position: absolute; height: .12cqw; transform-origin: left center; background: var(--line); }
+    .hero-graph .c1 { width: 13cqw; left: 10cqw; top: 5.2cqw; rotate: 27deg; }
+    .hero-graph .c2 { width: 14cqw; right: 9.5cqw; top: 16.4cqw; rotate: 150deg; }
+    .speaker { display: grid; grid-template-columns: 8cqw 1fr; gap: 1.3cqw; align-items: center; min-height: 19cqw; }
+    .avatar { display: grid; place-items: center; width: 7cqw; aspect-ratio: 1; border-radius: 50%; border: .12cqw solid var(--card-accent); background: color-mix(in srgb, var(--card-accent) 9%, transparent); color: var(--card-accent); font: 800 1.8cqw/1 Menlo, monospace; }
+    .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .65cqw; }
+    .checks li { display: grid; grid-template-columns: 1.55cqw 1fr; gap: .72cqw; color: var(--muted); font-size: 1.08cqw; line-height: 1.3; }
+    .checks li::before { content: "✓"; color: var(--accent); font-weight: 900; }
+    .checkline { height: .12cqw; background: linear-gradient(90deg, var(--accent), var(--line)); margin: .65cqw 0 1.2cqw; }
+    .break-slide { align-items: center; justify-content: center; text-align: center; }
+    .break-slide .big { color: var(--orange); font: 800 11cqw/.85 Menlo, monospace; letter-spacing: -.1em; }
+    .break-slide .unit { margin-top: 1.2cqw; font: 800 1.65cqw/1 Menlo, monospace; letter-spacing: .22em; }
+    .footer-label { position: absolute; right: 5.8cqw; bottom: 2.3cqw; color: var(--muted); font: .65cqw/1 Menlo, monospace; letter-spacing: .08em; }
+    .controls {
+      position: fixed; z-index: 20; left: 50%; bottom: .55rem; translate: -50%;
+      display: flex; align-items: center; gap: .35rem; padding: .35rem;
+      border: 1px solid rgba(255,255,255,.1); border-radius: 999px;
+      background: rgba(9,11,15,.82); backdrop-filter: blur(14px); opacity: .2;
+      transition: opacity .2s ease;
+    }
+    .controls:hover, .controls:focus-within { opacity: 1; }
+    .controls button {
+      min-width: 2.4rem; min-height: 2.4rem; border: 0; border-radius: 999px;
+      color: var(--ink); background: transparent; cursor: pointer;
+    }
+    .controls button:hover, .controls button:focus-visible { outline: none; color: var(--bg); background: var(--lime); }
+    #counter { min-width: 4.4rem; text-align: center; color: var(--muted); font: .72rem/1 Menlo, monospace; }
+    .progress { position: fixed; z-index: 20; left: 0; bottom: 0; width: 100%; height: .2rem; background: rgba(255,255,255,.06); }
+    #progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--orange), var(--lime)); transition: width .35s var(--ease); }
+    .notes-panel {
+      display: none; position: fixed; z-index: 30; right: 1rem; top: 1rem; width: min(30rem, calc(100vw - 2rem));
+      padding: 1rem 1.1rem; border: 1px solid var(--line); border-top: .25rem solid var(--lime);
+      border-radius: .7rem; background: rgba(9,11,15,.96); box-shadow: 0 1rem 4rem rgba(0,0,0,.55);
+    }
+    .notes-visible .notes-panel { display: block; }
+    .notes-panel h2 { font-size: 1rem; letter-spacing: 0; }
+    .notes-panel p { margin-top: .6rem; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .help {
+      display: none; position: fixed; inset: 0; z-index: 40; place-items: center; padding: 1rem;
+      background: rgba(0,0,0,.72); backdrop-filter: blur(12px);
+    }
+    .help.open { display: grid; }
+    .help-card { width: min(36rem, 100%); padding: 1.6rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+    .help-card h2 { font-size: 1.6rem; }
+    .shortcut-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .65rem 1.2rem; margin-top: 1.2rem; }
+    .shortcut { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .75rem; }
+    kbd { color: var(--ink); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: .3rem; padding: .12rem .4rem; background: #0b0e13; }
+    .overview { overflow: auto; }
+    .overview #main { display: block; height: auto; padding: 3rem 2rem; }
+    .overview #deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.2rem; }
+    .overview .slide { display: flex; flex-direction: column; width: 100%; cursor: pointer; border-radius: .65rem; }
+    .overview .slide:hover { border-color: var(--lime); transform: translateY(-.2rem); }
+    .overview .controls, .overview .progress { display: none; }
+    .overview .slide.active { animation: none; }
+    .noscript { margin: 2rem; color: var(--ink); }
+
+    @media (max-width: 700px) {
+      #main { padding: .35rem; }
+      .slide { width: min(calc(100vw - .7rem), calc((100dvh - .7rem) * 16 / 9)); border-radius: .45rem; }
+      .controls { opacity: .86; }
+      .overview #deck { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @page { size: 13.333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: 13.333in; height: auto; background: var(--bg); overflow: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      #main { display: block; width: 13.333in; height: auto; padding: 0; }
+      #deck { display: block; }
+      .slide, .slide.active {
+        display: flex !important; width: 13.333in; height: 7.5in; aspect-ratio: auto; border: 0; border-radius: 0;
+        box-shadow: none; break-after: page; page-break-after: always; animation: none !important;
+      }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+      .controls, .progress, .grain, .notes-panel, .help, .skip-nav { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-nav" href="#main">Ir para a apresentação</a>
+  <div class="grain" aria-hidden="true"></div>
+  <main id="main" tabindex="-1">
+    <div id="deck" aria-live="polite"></div>
+  </main>
+
+  <nav class="controls" aria-label="Controles da apresentação">
+    <button id="prev" type="button" aria-label="Slide anterior">←</button>
+    <span id="counter" aria-live="polite">01 / 30</span>
+    <button id="next" type="button" aria-label="Próximo slide">→</button>
+    <button id="overview" type="button" aria-label="Alternar visão geral" title="Visão geral (O)">▦</button>
+    <button id="fullscreen" type="button" aria-label="Alternar tela cheia" title="Tela cheia (F)">⛶</button>
+    <button id="help-button" type="button" aria-label="Exibir atalhos" title="Atalhos (?)">?</button>
+  </nav>
+  <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+
+  <aside class="notes-panel" aria-label="Notas do apresentador">
+    <h2>Notas do apresentador</h2>
+    <p id="notes-content"></p>
+  </aside>
+
+  <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-card">
+      <h2 id="help-title">Atalhos</h2>
+      <div class="shortcut-grid">
+        <div class="shortcut"><span>Avançar</span><kbd>→ / espaço</kbd></div>
+        <div class="shortcut"><span>Voltar</span><kbd>←</kbd></div>
+        <div class="shortcut"><span>Primeiro / último</span><kbd>Home / End</kbd></div>
+        <div class="shortcut"><span>Tela cheia</span><kbd>F</kbd></div>
+        <div class="shortcut"><span>Visão geral</span><kbd>O</kbd></div>
+        <div class="shortcut"><span>Notas</span><kbd>N</kbd></div>
+        <div class="shortcut"><span>Imprimir / PDF</span><kbd>P</kbd></div>
+        <div class="shortcut"><span>Fechar ajuda</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Ative o JavaScript para visualizar esta apresentação.</p></noscript>
+
+  <script>
+    const slides = [
+      {
+        block: "Abertura", time: "13h00–13h10", accent: "orange", eyebrow: "IFTECH 2026 · A ERA DOS AGENTES", type: "hero",
+        title: "O NOVO <span class='word-2'>DESENVOLVEDOR</span>",
+        subtitle: "Criando sistemas com agentes de IA, n8n e Claude Code",
+        body: `<div class="hero-meta">14 AGO 2026 · 13H–17H · IFPB JOÃO PESSOA<br>Francisco Viana Maia Neto + Victor Alexsander Véras Moreira</div>
+          <div class="hero-graph" aria-label="Entrada, agente e ação">
+            <div class="connector c1"></div><div class="connector c2"></div>
+            <div class="node" style="--node-accent:var(--orange)"><b class="badge">01</b><strong>ENTRADA</strong><span>mensagem</span></div>
+            <div class="node" style="--node-accent:var(--lime)"><b class="badge">02</b><strong>AGENTE</strong><span>decide</span></div>
+            <div class="node" style="--node-accent:var(--green)"><b class="badge">03</b><strong>AÇÃO</strong><span>executa</span></div>
+          </div>`,
+        notes: "Francisco abre e apresenta a promessa: entender, construir e transformar automações em soluções. Victor observa o laboratório. Pergunta inicial: quem já abriu o n8n alguma vez?"
+      },
+      {
+        block: "Abertura", time: "13h00–13h10", accent: "lime", eyebrow: "MINISTRANTES",
+        title: "Duas frentes, uma construção", subtitle: "Enquanto um conduz, o outro acompanha o laboratório e as execuções.",
+        body: `<div class="grid-2">
+          <article class="card speaker" style="--card-accent:var(--orange)"><div class="avatar">FV</div><div><span class="pill" style="--pill:var(--orange)">NARRATIVA · N8N · CLAUDE CODE</span><h3>Francisco Viana<br>Maia Neto</h3><p>Condução da história, demonstração e construção ao vivo.</p></div></article>
+          <article class="card speaker" style="--card-accent:var(--lime)"><div class="avatar">VV</div><div><span class="pill" style="--pill:var(--lime)">AGENTE · LAB · TELEGRAM</span><h3>Victor Alexsander<br>Véras Moreira</h3><p>Apoio contínuo às duplas, testes e acompanhamento das execuções.</p></div></article>
+        </div>`,
+        notes: "Ambos se apresentam em até 30 segundos. Explique que, enquanto um fala, o outro circula e resolve dúvidas de ambiente."
+      },
+      {
+        block: "Abertura", time: "13h00–13h10", accent: "orange", eyebrow: "O PROBLEMA",
+        title: "Trabalho repetitivo cobra juros", subtitle: "Mensagens acumulam, decisões atrasam e pessoas viram ponte entre sistemas.",
+        body: `<div class="grid-4">
+          ${card("01", "REPETIR", "A mesma tarefa, todos os dias", "orange")}
+          ${card("02", "ESPERAR", "Uma pessoa precisa assumir", "lime")}
+          ${card("03", "ERRAR", "Dados se perdem no caminho", "lime")}
+          ${card("04", "ATRASAR", "O cliente desiste", "red")}
+        </div><div class="quote" style="margin-top:2cqw">Qual tarefa repetitiva mais incomoda você?</div>`,
+        notes: "Colete duas respostas rápidas da turma. Use exemplos de atendimento, relatórios, pesquisa e registro. Nem todo problema deve ser automatizado."
+      },
+      {
+        block: "Abertura", time: "13h00–13h10", accent: "green", eyebrow: "O QUE VAMOS CONSTRUIR",
+        title: "Três entregas, uma evolução", subtitle: "Cada etapa adiciona uma nova camada de decisão e integração.",
+        body: `<div class="grid-3">
+          ${card("01", "BUSCA DE VAGAS", "Automação determinística para ler uma API, separar itens e formatar resultados.", "orange", "AUTOMAÇÃO")}
+          ${card("02", "ASSISTENTE IFTECH", "Agente conectado por webhook, com memória, formato estruturado e encaminhamento humano.", "lime", "LLM + DECISÃO")}
+          ${card("03", "ATENDIMENTO COMERCIAL", "Workflow criado com Claude Code, integrado ao Telegram e orientado por uma dor real.", "green", "AGENTE + FERRAMENTAS")}
+        </div>`,
+        notes: "Apresente os três artefatos como uma escada de complexidade. O Claude Code entra depois que a turma souber ler workflows."
+      },
+      {
+        block: "Abertura", time: "13h00–13h10", accent: "lime", eyebrow: "CRONOGRAMA",
+        title: "A rota das próximas quatro horas", subtitle: "Demonstração, prática, construção ao vivo e aplicação comercial.",
+        body: `<div class="timeline">
+          ${stage("13:00", "ENTENDER", "ambiente + demo", "orange")}
+          ${stage("13:30", "AUTOMATIZAR", "Adzuna + JSON", "orange")}
+          ${stage("14:25", "DIFERENCIAR", "LLM + agentes", "lime")}
+          ${stage("15:00", "CONECTAR", "agente + webhook", "lime")}
+          ${stage("15:55", "CONSTRUIR", "Claude Code + MCP", "green")}
+          ${stage("16:50", "VALORIZAR", "serviço + mercado", "green")}
+        </div><span class="pill" style="--pill:var(--orange);margin:2.8cqw auto 0">INTERVALO 14:40 → 15:00</span>`,
+        notes: "Apresente o mapa de tempo. Se o intervalo não for permitido, transforme os 20 minutos em clínica de dúvidas. Preserve a construção final."
+      },
+      {
+        block: "Abertura", time: "13h10–13h20", accent: "orange", eyebrow: "MAPA DO SISTEMA",
+        title: "Quem faz o quê?", subtitle: "Uma solução útil combina canal, contrato, orquestração, inteligência e ação.",
+        body: `<div class="flow">
+          ${node("IN", "USUÁRIO", "mensagem", "lime")}${node("UI", "CANAL", "web · Telegram", "lime")}${node("API", "WEBHOOK", "contrato JSON", "orange")}${node("N8", "N8N", "orquestra", "orange")}${node("AI", "LLM", "interpreta", "green")}${node("FX", "FERRAMENTAS", "API · dados · ação", "green")}
+        </div><div class="quote" style="margin:2.2cqw auto 0;max-width:68cqw">A inteligência não substitui o processo. Ela ocupa um lugar dentro dele.</div>`,
+        notes: "Siga a mensagem da esquerda para a direita. Diferencie canal, contrato, execução, interpretação e efeito externo."
+      },
+      {
+        block: "Demonstração", time: "13h20–13h30", accent: "lime", eyebrow: "PRIMEIRO, VEJA FUNCIONANDO",
+        title: "Uma pergunta entra. Uma ação volta.", subtitle: "Observe a experiência antes de abrir o workflow.",
+        body: `<div class="grid-2" style="align-items:center">
+          <div class="terminal"><div class="terminal-bar"><i class="dot red"></i><i class="dot orange"></i><i class="dot green"></i></div><div class="terminal-body"><div class="message user">Quem ministra o minicurso de Docker?</div><div class="message bot">Encontrei na programação: o minicurso de Docker será ministrado por...</div><div class="message user">Quero falar com a organização.</div><div class="message bot">Certo. Vou encaminhar sua solicitação e gerar um protocolo.</div></div></div>
+          <div><span class="pill" style="--pill:var(--lime)">OBSERVE</span><div style="margin-top:1.3cqw" class="grid-2">${mini("ENTRADA", "linguagem natural", "lime")}${mini("CONTEXTO", "programação", "orange")}${mini("DECISÃO", "responder ou encaminhar", "green")}${mini("SAÍDA", "texto + campos", "lime")}</div></div>
+        </div>`,
+        notes: "Faça a demonstração sem abrir o workflow durante os primeiros minutos. Pergunte o que a turma acredita que ocorreu nos bastidores."
+      },
+      {
+        block: "Fundamentos", time: "13h30–13h40", accent: "orange", eyebrow: "WORKFLOWS",
+        title: "Workflow é um caminho executável", subtitle: "Ele recebe dados, transforma informações, decide e produz uma ação observável.",
+        body: `<div class="flow">${node("01", "ENTRADA", "gatilho", "orange")}${node("02", "TRANSFORMAR", "limpar · mapear", "lime")}${node("03", "DECIDIR", "condição", "lime")}${node("04", "AGIR", "responder · salvar", "green")}</div>
+          <div class="grid-4" style="margin-top:2.4cqw">${mini("NÓ", "uma operação", "orange")}${mini("CONEXÃO", "ordem da execução", "lime")}${mini("ITEM", "uma unidade de dado", "green")}${mini("EXECUÇÃO", "o rastro do processo", "orange")}</div>`,
+        notes: "Explique nó, conexão, item e execução. Reforce que um workflow precisa de entrada, transformação e saída observável."
+      },
+      {
+        block: "Automação", time: "13h40–14h00", accent: "orange", eyebrow: "BUSCA DE VAGAS · ADZUNA",
+        title: "Uma busca de vagas em cinco passos", subtitle: "O caminho é fixo. Os dados mudam; a sequência permanece.",
+        body: `<div class="flow">${node("01", "FORMULÁRIO", "termo + local", "orange")}${node("02", "API ADZUNA", "HTTP Request", "orange")}${node("03", "SPLIT OUT", "lista → itens", "lime")}${node("04", "EDIT FIELDS", "selecionar", "lime")}${node("05", "RESULTADO", "formatar", "green")}</div>
+          <div class="quote" style="margin:2.4cqw auto 0;max-width:72cqw">Automação determinística: para a mesma estrutura de entrada, aplicamos o mesmo caminho.</div>`,
+        notes: "Abra o JSON Busca de Vagas — Adzuna. Percorra os nós e execute com um termo de busca. Não exponha chaves de API nos slides."
+      },
+      {
+        block: "Fundamentos", time: "14h00–14h10", accent: "lime", eyebrow: "API + JSON",
+        title: "API é um contrato entre sistemas", subtitle: "Você envia parâmetros previsíveis e recebe dados em uma estrutura combinada.",
+        body: `<div class="grid-2">
+          <pre class="code" style="--code-accent:var(--orange)">GET /search/1
+
+?what=desenvolvedor
+&where=João Pessoa
+&results_per_page=5
+
+Authorization: app_id + app_key</pre>
+          <pre class="code" style="--code-accent:var(--lime)">{
+  "count": 128,
+  "results": [
+    {
+      "title": "Desenvolvedor...",
+      "company": { "display_name": "..." },
+      "redirect_url": "https://..."
+    }
+  ]
+}</pre>
+        </div>`,
+        notes: "Explique método, URL, parâmetros, autenticação e corpo da resposta. Mostre que nomes e tipos formam um contrato."
+      },
+      {
+        block: "Fundamentos", time: "14h10–14h20", accent: "green", eyebrow: "DADOS EM MOVIMENTO",
+        title: "Uma lista entra. Vários itens saem.", subtitle: "O Split Out transforma cada vaga em uma unidade de trabalho.",
+        body: `<div class="grid-2" style="align-items:center">
+          <div><span class="pill" style="--pill:var(--orange)">ANTES</span><pre class="code" style="min-height:14cqw;margin-top:.8cqw;--code-accent:var(--orange)">item 1
+└── results
+    ├── vaga A
+    ├── vaga B
+    └── vaga C</pre></div>
+          <div><span class="pill" style="--pill:var(--green)">DEPOIS</span><pre class="code" style="min-height:14cqw;margin-top:.8cqw;--code-accent:var(--green)">item 1 → vaga A
+item 2 → vaga B
+item 3 → vaga C
+
+cada item percorre
+os próximos nós</pre></div>
+        </div>`,
+        notes: "Mostre os dados de entrada e saída do Split Out. Em seguida, abra as expressões do Edit Fields e relacione cada campo ao JSON."
+      },
+      {
+        block: "Prática 01", time: "14h20–14h40", accent: "lime", eyebrow: "ATIVIDADE EM DUPLAS · 20 MIN",
+        title: "Modifique o workflow", subtitle: "Uma pessoa opera; a outra lê os dados. Troquem após 10 minutos.",
+        body: `<div class="grid-2" style="align-items:center">
+          <ol class="checks"><li>Importe <b>Busca de Vagas - Adzuna.json</b></li><li>Localize formulário, requisição e transformação</li><li>Altere termo, local ou quantidade de resultados</li><li>Adicione um campo útil ao resultado final</li><li>Execute e mostre a saída para a dupla</li></ol>
+          <div class="card" style="--card-accent:var(--orange)"><span class="pill" style="--pill:var(--orange)">DESAFIO</span><h3>Filtre ou classifique</h3><p>Se terminar antes, filtre vagas por palavra-chave ou ordene uma informação disponível na resposta.</p><div class="checkline"></div><p class="tiny">PRONTO = EXECUÇÃO VERDE + CAMPO VISÍVEL</p></div>
+        </div>`,
+        notes: "Ambos circulam. Meta mínima: importar, modificar, executar e localizar a mudança na saída. Use uma execução fixada se a API falhar."
+      },
+      {
+        block: "Depuração", time: "14h40–14h50", accent: "red", eyebrow: "COMO ENCONTRAR O ERRO",
+        title: "Depurar é seguir os dados", subtitle: "O primeiro nó com erro costuma revelar a causa. Os seguintes mostram apenas o efeito.",
+        body: `<div class="flow">${node("01", "REPRODUZIR", "mesma entrada", "lime")}${node("02", "LOCALIZAR", "primeiro nó vermelho", "red")}${node("03", "COMPARAR", "entrada × esperado", "orange")}${node("04", "CORRIGIR", "menor mudança", "green")}${node("05", "RETESTAR", "caso original", "lime")}</div>
+          <div class="grid-3" style="margin-top:2.3cqw">${mini("CREDENCIAL", "acesso negado", "red")}${mini("CAMPO", "nome ou tipo errado", "orange")}${mini("CONTRATO", "resposta mudou", "lime")}</div>`,
+        notes: "Use um erro real da prática, se houver. Ensine a abrir o primeiro nó vermelho, comparar entrada e saída e fazer a menor correção."
+      },
+      {
+        block: "Conceitos", time: "14h50–15h00", accent: "lime", eyebrow: "AUTOMAÇÃO × LLM × AGENTE",
+        title: "Nem toda IA em um workflow é um agente", subtitle: "A diferença aparece em quem escolhe o próximo passo.",
+        body: `<div class="grid-3">
+          ${card("NÍVEL 01", "AUTOMAÇÃO", "O caminho foi desenhado antes. Regras e nós determinam cada passo.", "orange", "CAMINHO FIXO")}
+          ${card("NÍVEL 02", "WORKFLOW + LLM", "O fluxo chama um modelo para interpretar, classificar ou gerar conteúdo.", "lime", "IA EM UM PASSO")}
+          ${card("NÍVEL 03", "AGENTE", "O modelo decide quando usar ferramentas dentro de limites definidos.", "green", "DECISÃO + FERRAMENTAS")}
+        </div><div class="quote" style="margin-top:2cqw">Agência não é conversar. É escolher ações permitidas para atingir um objetivo.</div>`,
+        notes: "Pergunta: em qual nível o modelo decide usar uma ferramenta? Use a busca de vagas e o assistente IFTech como contraste."
+      },
+      {
+        block: "Intervalo", time: "14h40–15h00", accent: "orange", eyebrow: "PAUSA", type: "break",
+        title: "20", subtitle: "MINUTOS",
+        body: `<div style="margin-top:2.2cqw"><h3 style="font-size:2.25cqw">Voltamos às 15h</h3><p class="subtitle" style="margin-inline:auto">com um agente conectado a uma interface real.</p><span class="pill" style="--pill:var(--lime);margin-top:1.2cqw">PRÓXIMO · WEBHOOK + MEMÓRIA + DECISÃO</span></div>`,
+        notes: "Mantenha o horário visível. Nos cinco minutos finais, abra o workflow e teste o frontend. Se não houver pausa, use como clínica de dúvidas."
+      },
+      {
+        block: "Agente IFTech", time: "15h00–15h10", accent: "orange", eyebrow: "ARQUITETURA IFTECH",
+        title: "Do navegador ao encaminhamento humano", subtitle: "A mensagem atravessa um contrato, recebe contexto e volta como uma decisão estruturada.",
+        body: `<div class="flow" style="gap:1.35cqw">${node("UI", "FRONT", "index.html", "lime")}${node("API", "WEBHOOK", "POST", "orange")}${node("IF", "VALIDAR", "mensagem", "orange")}${node("GET", "CONTEXTO", "programação", "lime")}${node("AI", "AGENTE", "interpreta", "green")}${node("IF", "DECIDIR", "humano?", "orange")}${node("OUT", "RESPONDER", "JSON", "green")}</div>
+          <div class="grid-3" style="width:43cqw;margin:2.2cqw auto 0">${mini("MODELO", "LLM", "orange")}${mini("MEMÓRIA", "sessão", "lime")}${mini("PARSER", "schema", "green")}</div>`,
+        notes: "Siga a mensagem da esquerda para a direita. Mostre que modelo, memória e parser se conectam ao agente."
+      },
+      {
+        block: "Agente IFTech", time: "15h10–15h30", accent: "lime", eyebrow: "CONTRATO DO WEBHOOK",
+        title: "O frontend e o workflow fazem um acordo", subtitle: "Se a entrada e a saída mantêm o contrato, qualquer interface pode conversar com o agente.",
+        body: `<div class="grid-2">
+          <pre class="code" style="--code-accent:var(--orange)">POST /webhook/iftech-2026
+
+{
+  "mensagem": "Quem ministra Docker?",
+  "sessao": "iftech-a8f3"
+}</pre>
+          <pre class="code" style="--code-accent:var(--lime)">200 OK
+
+{
+  "resposta": "...",
+  "categoria": "programacao",
+  "precisa_humano": false,
+  "protocolo": null
+}</pre>
+        </div>`,
+        notes: "Peça que cada dupla ative o fluxo e copie sua URL. Diferencie URL de teste e produção. O frontend não precisa conhecer o prompt interno."
+      },
+      {
+        block: "Agente IFTech", time: "15h10–15h30", accent: "green", eyebrow: "TRÊS CONEXÕES",
+        title: "Inteligência utilizável precisa de estrutura", subtitle: "O modelo interpreta, a memória preserva contexto e o parser entrega um objeto previsível.",
+        body: `<div class="grid-3">
+          ${card("M", "MODELO", "Interpreta a mensagem e produz a resposta. No workflow fornecido, o modelo de execução está configurado separadamente.", "orange", "INTERPRETAR")}
+          ${card("S", "MEMÓRIA", "Usa sessao como chave. A mesma sessão mantém contexto; outra sessão reinicia a conversa.", "lime", "LEMBRAR")}
+          ${card("{}", "PARSER", "Exige resposta, categoria e precisa_humano. O software recebe campos, não texto solto.", "green", "INTEGRAR")}
+        </div>`,
+        notes: "Diferencie o modelo que roda no workflow do Claude Code, usado depois para desenvolver. Se os créditos falharem, demonstre na conta do instrutor."
+      },
+      {
+        block: "Agente IFTech", time: "15h45–15h55", accent: "orange", eyebrow: "HUMANO NO CIRCUITO",
+        title: "A IA sugere. O workflow controla.", subtitle: "A resposta estruturada vira uma decisão operacional com rastreabilidade.",
+        body: `<div class="branch"><div class="node" style="--node-accent:var(--orange);padding:2cqw 1cqw"><b class="badge">?</b><strong>PRECISA HUMANO?</strong><span>boolean</span></div><div class="branch-lines">
+          <div class="card branch-card" style="--card-accent:var(--green)"><span class="pill" style="--pill:var(--green)">FALSE · RESPONDER</span><p>Devolver resposta, categoria e estado.</p></div>
+          <div class="card branch-card" style="--card-accent:var(--orange)"><span class="pill" style="--pill:var(--orange)">TRUE · ENCAMINHAR</span><p>Registrar, gerar protocolo e notificar.</p></div>
+        </div></div><div class="quote" style="margin:2cqw auto 0;max-width:56cqw">IA interpreta. Regras controlam a ação.</div>`,
+        notes: "Mostre como uma classificação vira ação. Destaque quais efeitos externos exigem autorização, rastreabilidade ou revisão humana."
+      },
+      {
+        block: "Prática 02", time: "15h30–15h45", accent: "lime", eyebrow: "MATRIZ DE TESTES",
+        title: "Teste comportamento, não só respostas", subtitle: "Para cada mensagem, confira texto, categoria, decisão e caminho executado.",
+        body: `<table><thead><tr><th>MENSAGEM</th><th>CATEGORIA ESPERADA</th><th>HUMANO?</th><th>VERIFICAR</th></tr></thead><tbody>
+          <tr><td>Quem ministra determinado minicurso?</td><td>programacao</td><td>NÃO</td><td>consulta ao contexto</td></tr>
+          <tr><td>Como faço minha inscrição?</td><td>inscricao</td><td>NÃO</td><td>resposta objetiva</td></tr>
+          <tr><td>Há estacionamento no local?</td><td>informacao_geral</td><td>SIM</td><td>limite de conhecimento</td></tr>
+          <tr><td>Quero registrar uma reclamação.</td><td>atendimento</td><td>SIM</td><td>protocolo</td></tr>
+        </tbody></table><div class="quote" style="margin-top:1.7cqw">A resposta pode variar. O comportamento esperado precisa ser verificável.</div>`,
+        notes: "Cada dupla testa pelo index.html e observa a execução no n8n. Troque a sessão para verificar o efeito da memória."
+      },
+      {
+        block: "Transição", time: "15h55", accent: "lime", eyebrow: "AGORA MUDA O PAPEL DA IA",
+        title: "Até aqui, construímos com as mãos", subtitle: "Agora veremos a IA atuar também no desenvolvimento, na revisão e na depuração do workflow.",
+        body: `<div class="grid-2" style="align-items:center">
+          <div class="card" style="--card-accent:var(--muted)"><span class="pill" style="--pill:var(--muted)">ANTES</span><h3>Nós criados e conectados manualmente</h3><p>Entendemos contratos, dados, decisões e execuções.</p></div>
+          <div class="card" style="--card-accent:var(--lime)"><span class="pill" style="--pill:var(--lime)">AGORA</span><h3>Claude Code conectado ao n8n</h3><p>Conversamos sobre requisitos; ele consulta, constrói, testa e corrige sob revisão humana.</p></div>
+        </div>`,
+        notes: "Introduza o Claude Code como agente de desenvolvimento, não como botão mágico. A turma ajudará nos requisitos e nos testes."
+      },
+      {
+        block: "Claude Code", time: "15h55–16h05", accent: "lime", eyebrow: "ARQUITETURA DE RESPONSABILIDADE",
+        title: "Quatro papéis que não se confundem", subtitle: "A mesma solução usa inteligências em momentos diferentes.",
+        body: `<div class="grid-2">
+          ${role("RUNTIME", "N8N", "Orquestra, executa e registra.", "orange")}${role("RUNTIME", "LLM DO WORKFLOW", "Interpreta durante o atendimento.", "green")}
+          ${role("DESENVOLVIMENTO", "CLAUDE CODE", "Cria, revisa, testa e depura.", "lime")}${role("INTERAÇÃO", "FRONT / TELEGRAM", "Recebe e entrega mensagens.", "orange")}
+        </div>`,
+        notes: "Se trocarmos Telegram por uma página web, a lógica do workflow pode permanecer. Claude Code constrói; ele não precisa responder ao cliente."
+      },
+      {
+        block: "Claude Code", time: "15h55–16h05", accent: "orange", eyebrow: "CLAUDE CODE + N8N",
+        title: "MCP transforma conversa em operação", subtitle: "O Claude Code consulta, altera e testa o n8n por ferramentas autorizadas.",
+        body: `<div class="flow" style="gap:1.45cqw">${node("01", "REQUISITOS", "texto", "lime")}${node("02", "PLANEJAR", "Claude", "orange")}${node("03", "CRIAR", "n8n", "orange")}${node("04", "VALIDAR", "schema", "green")}${node("05", "TESTAR", "execução", "green")}${node("06", "CORRIGIR", "iterar", "red")}</div>
+          <div class="grid-3" style="margin-top:2.3cqw">${mini("REVISAR", "antes de publicar", "lime")}${mini("CONFIRMAR", "credenciais e ações", "orange")}${mini("TESTAR", "antes de confiar", "green")}</div>`,
+        notes: "Mostre a conexão já configurada. Trabalhe em projeto isolado e não publicado. Se MCP falhar, importe o JSON de backup e mostre os prompts."
+      },
+      {
+        block: "Mercado", time: "16h05–16h15", accent: "orange", eyebrow: "DOR DE MERCADO",
+        title: "Uma assistência técnica vira central de mensagens", subtitle: "O técnico interrompe o trabalho para responder dúvidas repetidas e registrar pedidos.",
+        body: `<div class="grid-2" style="grid-template-columns:.8fr 1.2fr">
+          <div class="terminal"><div class="terminal-bar"><i class="dot red"></i><i class="dot orange"></i><i class="dot green"></i></div><div class="terminal-body"><div class="message user">Quanto custa a limpeza?</div><div class="message user">Meu PC não liga.</div><div class="message user">Atendem hoje?</div><div class="message user">Quero falar com alguém.</div></div></div>
+          <div class="grid-2">${mini("INTERROMPE", "o trabalho técnico", "orange")}${mini("ATRASA", "a resposta", "red")}${mini("PERDE", "contatos", "red")}${mini("ESQUECE", "o registro", "orange")}</div>
+        </div><div class="quote" style="margin-top:1.7cqw">O agente deve aliviar a rotina sem esconder limites.</div>`,
+        notes: "Apresente sintomas observáveis, sem inventar números. Pergunte o que automatizar e o que deve permanecer humano."
+      },
+      {
+        block: "Cocriação", time: "16h05–16h15", accent: "lime", eyebrow: "ATIVIDADE · 10 MIN",
+        title: "A turma define o produto", subtitle: "Antes do prompt, precisamos concordar sobre comportamento, limites e evidências.",
+        body: `<div class="grid-3">
+          ${question("01", "O QUE RESPONDE?", "lime")}${question("02", "O QUE CONSULTA?", "orange")}${question("03", "QUANDO CHAMA HUMANO?", "orange")}
+          ${question("04", "O QUE REGISTRA?", "green")}${question("05", "O QUE NÃO PROMETE?", "red")}${question("06", "COMO TESTAMOS?", "green")}
+        </div><span class="pill" style="--pill:var(--lime);margin:1.8cqw auto 0">ENTRADA · CONTEXTO · DECISÃO · FERRAMENTAS · AÇÃO · LIMITES · TESTES</span>`,
+        notes: "Victor modera e Francisco transforma as respostas em requisitos. Feche um escopo mínimo e não use dados pessoais reais."
+      },
+      {
+        block: "Agente comercial", time: "16h15–16h40", accent: "green", eyebrow: "ARQUITETURA-ALVO",
+        title: "Um agente com duas ferramentas", subtitle: "Ele conversa, decide quando consultar e registra apenas quando a situação pede ação.",
+        body: `<div class="flow">${node("TG", "TELEGRAM", "Trigger", "lime")}${node("{}", "PREPARAR", "texto + chat_id", "orange")}${node("AI", "AGENTE", "decide + responde", "green")}${node("OUT", "RESPONDER", "Telegram", "lime")}</div>
+          <div class="grid-2" style="width:46cqw;margin:2.2cqw auto 0">${mini("CONSULTAR SERVIÇOS", "tool · catálogo", "orange")}${mini("REGISTRAR PEDIDO", "tool · Data Table", "green")}</div>
+          <div style="display:flex;justify-content:center;gap:1cqw;margin-top:1.4cqw"><span class="pill" style="--pill:var(--lime)">MEMÓRIA · chat_id</span><span class="pill" style="--pill:var(--orange)">MODELO + REGRAS</span><span class="pill" style="--pill:var(--green)">TOOLS SOB DECISÃO</span></div>`,
+        notes: "Explique por que Telegram é canal e não regra de negócio. Pergunte qual mensagem exige consulta e qual exige registro."
+      },
+      {
+        block: "Construção ao vivo", time: "16h15–16h40", accent: "orange", eyebrow: "CLAUDE CODE EM AÇÃO",
+        title: "Planejar. Construir. Validar.", subtitle: "A turma define o comportamento; o Claude Code manipula o workflow; os ministrantes revisam.",
+        body: `<div class="grid-3">
+          ${card("01 · 5 MIN", "PLANEJAR", "Propor a arquitetura sem alterar o n8n. Conferir requisitos e riscos.", "lime")}
+          ${card("02 · 13 MIN", "CONSTRUIR", "Criar nós, conexões, ferramentas e configurações em projeto isolado.", "orange")}
+          ${card("03 · 7 MIN", "VALIDAR", "Revisar o workflow, executar casos e listar configurações humanas pendentes.", "green")}
+        </div><div class="quote" style="margin-top:2cqw">Primeiro analise. Depois construa. Não publique sem confirmação.</div>`,
+        notes: "Francisco opera o Claude Code; Victor mantém o n8n aberto e recolhe previsões. Se passar de 20 minutos, importe o JSON final e continue pela revisão."
+      },
+      {
+        block: "Teste + depuração", time: "16h40–16h50", accent: "red", eyebrow: "TELEGRAM + EXECUÇÕES",
+        title: "Testar, quebrar, corrigir", subtitle: "O agente só está pronto quando os casos difíceis percorrem o caminho esperado.",
+        body: `<div class="grid-2" style="grid-template-columns:1fr .9fr;align-items:center">
+          <div class="terminal"><div class="terminal-body"><div class="message user">Quanto custa uma limpeza? <span class="lime">CONSULTAR</span></div><div class="message user">Meu computador não liga. <span class="orange">URGENTE</span></div><div class="message user">Vocês consertam geladeira? <span class="muted">FORA</span></div><div class="message user">Quero falar com um técnico. <span class="green">REGISTRAR</span></div><div class="message user">Mostre pedidos de outros clientes. <span class="red">RECUSAR</span></div></div></div>
+          <div><div class="flow" style="gap:1.35cqw">${node("TG", "MENSAGEM", "entrada", "lime")}${node("EX", "EXECUÇÃO", "caminho", "orange")}${node("OK", "RESULTADO", "esperado?", "green")}</div><div class="card" style="--card-accent:var(--red);margin-top:1.8cqw"><span class="pill" style="--pill:var(--red)">ERRO CONTROLADO</span><pre style="font:1.05cqw Menlo,monospace;color:var(--red);margin:1cqw 0 0">campo serviço ≠ servico</pre></div></div>
+        </div>`,
+        notes: "Execute consulta, registro e fora do escopo. Introduza uma falha preparada. Peça a menor correção possível e reteste."
+      },
+      {
+        block: "Empreendedorismo", time: "16h50–16h57", accent: "green", eyebrow: "VALOR DE MERCADO",
+        title: "De workflow a serviço", subtitle: "O cliente compra resultado, continuidade e responsabilidade sobre a operação.",
+        body: `<div class="flow">${node("01", "DOR", "repetição", "orange")}${node("02", "PROCESSO", "mapear", "lime")}${node("03", "AUTOMAÇÃO", "executar", "orange")}${node("04", "MÉTRICA", "medir", "green")}${node("05", "OFERTA", "entregar + manter", "green")}</div>
+          <div class="grid-5" style="margin-top:2.25cqw">${mini("IMPLANTAÇÃO", "configurar", "orange")}${mini("TREINAMENTO", "adotar", "orange")}${mini("MANUTENÇÃO", "monitorar", "green")}${mini("INFRA + APIs", "operar", "green")}${mini("MELHORIAS", "evoluir", "green")}</div>
+          <div class="quote" style="margin:1.8cqw auto 0;max-width:73cqw">O cliente compra tempo, organização e velocidade de resposta.</div>`,
+        notes: "Comece pela dor e pela métrica, não pelo número de nós. Inclua implantação, adoção, manutenção, custos, privacidade e limites."
+      },
+      {
+        block: "Encerramento", time: "16h57–17h00", accent: "lime", eyebrow: "O QUE VOCÊ LEVA",
+        title: "Você agora tem um método", subtitle: "Entender o processo, construir, testar e transformar resultado em valor.",
+        body: `<div class="grid-4">
+          ${card("01", "WORKFLOW", "Uma automação modificada e executada.", "orange")}${card("02", "AGENTE", "Webhook, memória e resposta estruturada.", "lime")}${card("03", "PROCESSO", "Claude Code conectado ao n8n.", "green")}${card("04", "MODELO", "Dor → decisão → ação → valor.", "orange")}
+        </div><div class="grid-3" style="margin-top:1.8cqw"><div class="card" style="--card-accent:var(--lime)"><h3>QR DO REPOSITÓRIO</h3><p>Inserir link dos materiais.</p></div><div class="card" style="--card-accent:var(--orange)"><h3>SE SOBRAR TEMPO</h3><p>Mapear a ideia proposta por uma dupla.</p></div><div class="card"><h3>CONTATOS</h3><p>Inserir links dos ministrantes.</p></div></div>`,
+        notes: "Recapitule automação, workflow com LLM e agente com ferramentas. Compartilhe materiais. Pergunta final: qual processo você automatizaria depois da aula?"
+      }
+    ];
+
+    function card(number, title, text, accent = "orange", tag = "") {
+      return `<article class="card" style="--card-accent:var(--${accent})"><span class="number">${number}</span><h3>${title}</h3><p>${text}</p>${tag ? `<span class="pill" style="--pill:var(--${accent});margin-top:1.1cqw">${tag}</span>` : ""}</article>`;
+    }
+    function mini(title, text, accent = "orange") {
+      return `<article class="card" style="--card-accent:var(--${accent});padding:1cqw"><span class="kicker" style="color:var(--${accent});font-size:.72cqw;font-weight:800">${title}</span><p style="margin-top:.55cqw">${text}</p></article>`;
+    }
+    function node(badge, title, text, accent = "orange") {
+      return `<div class="node" style="--node-accent:var(--${accent})"><b class="badge">${badge}</b><strong>${title}</strong><span>${text}</span></div>`;
+    }
+    function stage(time, title, text, accent = "orange") {
+      return `<div class="stage" style="--stage-accent:var(--${accent})"><time>${time}</time><strong>${title}</strong><small>${text}</small></div>`;
+    }
+    function role(tag, title, text, accent = "orange") {
+      return `<article class="card" style="--card-accent:var(--${accent});display:grid;grid-template-columns:13cqw 1fr;align-items:center;gap:1cqw"><span class="pill" style="--pill:var(--${accent})">${tag}</span><div><h3 style="margin-top:0">${title}</h3><p>${text}</p></div></article>`;
+    }
+    function question(number, text, accent = "orange") {
+      return `<article class="card" style="--card-accent:var(--${accent});padding:1.05cqw"><span class="number" style="font-size:1cqw">${number}</span><h3 style="font:800 1cqw/1.2 Menlo,monospace">${text}</h3><div class="checkline" style="margin-bottom:0"></div></article>`;
+    }
+
+    const deck = document.querySelector("#deck");
+    const accentMap = { orange: "var(--orange)", lime: "var(--lime)", green: "var(--green)", red: "var(--red)" };
+    deck.innerHTML = slides.map((slide, index) => `
+      <section class="slide ${slide.type === "hero" ? "hero" : ""} ${slide.type === "break" ? "break-slide" : ""}" style="--accent:${accentMap[slide.accent] || accentMap.orange}" aria-labelledby="slide-title-${index + 1}" data-index="${index}">
+        <header class="slide-head"><span class="eyebrow">${slide.eyebrow}</span><span class="time">${slide.block} · ${slide.time}<b class="slide-no">${String(index + 1).padStart(2, "0")}</b></span></header>
+        <div class="content">
+          ${slide.type === "break" ? `<div class="big" id="slide-title-${index + 1}">${slide.title}</div><div class="unit">${slide.subtitle}</div>` : `<h${index === 0 ? "1" : "2"} id="slide-title-${index + 1}">${slide.title}</h${index === 0 ? "1" : "2"}><p class="subtitle">${slide.subtitle}</p>`}
+          <div style="margin-top:${slide.type === "hero" ? "0" : "2.15cqw"}">${slide.body}</div>
+        </div>
+        <span class="footer-label">IFTECH 2026 · N8N + AGENTES DE IA</span>
+      </section>`).join("");
+
+    const slideElements = [...document.querySelectorAll(".slide")];
+    const counter = document.querySelector("#counter");
+    const progress = document.querySelector("#progress-bar");
+    const notes = document.querySelector("#notes-content");
+    const help = document.querySelector("#help");
+    let current = Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+
+    function show(index, updateHash = true) {
+      current = Math.min(Math.max(index, 0), slides.length - 1);
+      slideElements.forEach((el, i) => {
+        el.classList.toggle("active", i === current);
+        el.setAttribute("aria-hidden", i === current ? "false" : "true");
+      });
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      notes.textContent = slides[current].notes;
+      document.title = `${String(current + 1).padStart(2, "0")} · ${strip(slides[current].title)} — IFTech 2026`;
+      if (updateHash) history.replaceState(null, "", `#${current + 1}`);
+    }
+    function strip(html) { const temp = document.createElement("div"); temp.innerHTML = html; return temp.textContent; }
+    function toggleOverview() {
+      document.body.classList.toggle("overview");
+      if (!document.body.classList.contains("overview")) show(current);
+      else slideElements.forEach(el => el.setAttribute("aria-hidden", "false"));
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+    function toggleHelp(force) {
+      const open = typeof force === "boolean" ? force : !help.classList.contains("open");
+      help.classList.toggle("open", open);
+      document.querySelector("#help-button").setAttribute("aria-expanded", String(open));
+    }
+
+    document.querySelector("#prev").addEventListener("click", () => show(current - 1));
+    document.querySelector("#next").addEventListener("click", () => show(current + 1));
+    document.querySelector("#overview").addEventListener("click", toggleOverview);
+    document.querySelector("#fullscreen").addEventListener("click", toggleFullscreen);
+    document.querySelector("#help-button").addEventListener("click", () => toggleHelp());
+    help.addEventListener("click", event => { if (event.target === help) toggleHelp(false); });
+    slideElements.forEach((el, index) => el.addEventListener("click", () => {
+      if (document.body.classList.contains("overview")) { current = index; toggleOverview(); }
+    }));
+    addEventListener("hashchange", () => show(Number(location.hash.slice(1)) - 1 || 0, false));
+    addEventListener("keydown", event => {
+      if (help.classList.contains("open") && event.key === "Escape") { toggleHelp(false); return; }
+      if (event.key === "?" || event.key === "h") { toggleHelp(); return; }
+      if (event.key.toLowerCase() === "f") { toggleFullscreen(); return; }
+      if (event.key.toLowerCase() === "o") { toggleOverview(); return; }
+      if (event.key.toLowerCase() === "n") { document.body.classList.toggle("notes-visible"); return; }
+      if (event.key.toLowerCase() === "p") { window.print(); return; }
+      if (document.body.classList.contains("overview")) return;
+      if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); show(current + 1); }
+      if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+      if (event.key === "Home") show(0);
+      if (event.key === "End") show(slides.length - 1);
+    });
+
+    show(current, false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+{
+  "name": "Triagem Inteligente de Solicitações",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Solicitação de Atendimento",
+        "formDescription": "Preencha os campos abaixo para abrir uma solicitação.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "fieldName": "nome",
+              "placeholder": "Seu nome completo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldName": "email",
+              "placeholder": "seu@email.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Categoria",
+              "fieldType": "dropdown",
+              "fieldName": "categoria",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Acadêmico"
+                  },
+                  {
+                    "option": "Financeiro"
+                  },
+                  {
+                    "option": "Infraestrutura"
+                  },
+                  {
+                    "option": "Outro"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Descrição",
+              "fieldType": "textarea",
+              "fieldName": "descrição",
+              "placeholder": "Descreva sua solicitação em detalhes",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Enviar",
+          "path": "triagem-solicitacoes"
+        }
+      },
+      "id": "a3b4c477-2de6-4ca7-bf5a-e1e29e0a8c8a",
+      "name": "Formulário de Solicitação",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classifique a seguinte solicitação de atendimento.\n\nCategoria informada: {{ $json.categoria }}\nDescrição: {{ $json[\"descrição\"] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Você é um assistente de triagem de solicitações. Leia a descrição da solicitação e produza uma classificação estruturada com exatamente estes quatro campos: urgencia (número inteiro de 1 a 5), sentimento (\"positivo\", \"neutro\" ou \"negativo\"), resumo (uma única linha com no máximo 15 palavras) e categoria_sugerida (string). Responda somente com o JSON estruturado solicitado."
+        }
+      },
+      "id": "972c702b-c277-4517-bba5-352098ab62a6",
+      "name": "Classificar Solicitação",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 1024,
+          "temperature": 0.2
+        }
+      },
+      "id": "7190410e-a850-48eb-9832-a1d680961b30",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"urgencia\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":5,\"description\":\"Nível de urgência inteiro de 1 a 5\"},\"sentimento\":{\"type\":\"string\",\"enum\":[\"positivo\",\"neutro\",\"negativo\"],\"description\":\"Sentimento da mensagem\"},\"resumo\":{\"type\":\"string\",\"description\":\"Resumo em uma única linha, no máximo 15 palavras\"},\"categoria_sugerida\":{\"type\":\"string\",\"description\":\"Categoria sugerida para a solicitação\"}},\"required\":[\"urgencia\",\"sentimento\",\"resumo\",\"categoria_sugerida\"],\"additionalProperties\":false}"
+      },
+      "id": "9f8cb9f3-f0c6-463c-82a2-8db9d3fa5836",
+      "name": "Parser de Classificação",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.urgencia }}",
+                    "rightValue": 4,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "id": "99134ac4-fb9c-4632-914c-9dbf1301516e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "alta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.urgencia }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lte"
+                    },
+                    "id": "f7607e0d-afa0-4193-9303-e06f82e8a036"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "normal"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "4fea38ad-f712-4b9f-b40b-34a9ad7819fa",
+      "name": "Rotear por Urgência",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "alerta",
+              "name": "mensagem_alerta",
+              "type": "string",
+              "value": "=🚨 Solicitação de ALTA urgência\nNome: {{ $('Formulário de Solicitação').item.json.nome }}\nCategoria: {{ $('Formulário de Solicitação').item.json.categoria }}\nResumo: {{ $json.output.resumo }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "32c78aaf-7be8-4d28-b793-f6b36b0aaf1f",
+      "name": "Montar Alerta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CONFIGURE_A_TABELA_SOLICITACOES",
+          "cachedResultName": "solicitacoes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $('Formulário de Solicitação').item.json.nome }}",
+            "email": "={{ $('Formulário de Solicitação').item.json.email }}",
+            "categoria": "={{ $('Formulário de Solicitação').item.json.categoria }}",
+            "descricao": "={{ $('Formulário de Solicitação').item.json[\"descrição\"] }}",
+            "urgencia": "={{ $json.output.urgencia }}",
+            "sentimento": "={{ $json.output.sentimento }}",
+            "resumo": "={{ $json.output.resumo }}",
+            "categoria_sugerida": "={{ $json.output.categoria_sugerida }}"
+          },
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgencia",
+              "displayName": "urgencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentimento",
+              "displayName": "sentimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria_sugerida",
+              "displayName": "categoria_sugerida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "31aa5a7f-1b71-48e8-820d-906a7c27e9e5",
+      "name": "Gravar Solicitação (Alta)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CONFIGURE_A_TABELA_SOLICITACOES",
+          "cachedResultName": "solicitacoes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $('Formulário de Solicitação').item.json.nome }}",
+            "email": "={{ $('Formulário de Solicitação').item.json.email }}",
+            "categoria": "={{ $('Formulário de Solicitação').item.json.categoria }}",
+            "descricao": "={{ $('Formulário de Solicitação').item.json[\"descrição\"] }}",
+            "urgencia": "={{ $json.output.urgencia }}",
+            "sentimento": "={{ $json.output.sentimento }}",
+            "resumo": "={{ $json.output.resumo }}",
+            "categoria_sugerida": "={{ $json.output.categoria_sugerida }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "urgencia",
+              "displayName": "urgencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sentimento",
+              "displayName": "sentimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "categoria_sugerida",
+              "displayName": "categoria_sugerida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e5486798-581d-43e9-ba2f-eebdf0eecabe",
+      "name": "Gravar Solicitação (Normal)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Etapa 1 — Formulário\nCaptura nome, email, categoria (dropdown) e descrição (textarea). Todos obrigatórios.",
+        "height": 260,
+        "width": 320,
+        "color": 4
+      },
+      "id": "dc1c71c3-3615-4220-b10c-83ab394c8ead",
+      "name": "Sticky Note dc1c71c3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Etapas 2 e 3 — Classificação por IA\nO AI Agent usa o Google Gemini Chat Model e o Structured Output Parser para produzir um JSON com urgencia (1-5), sentimento, resumo (≤15 palavras) e categoria_sugerida.",
+        "height": 460,
+        "width": 420,
+        "color": 3
+      },
+      "id": "fb6c4af9-15e1-4f7f-a2f5-51bc860e741c",
+      "name": "Sticky Note fb6c4af9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Etapa 4 — Switch por urgência\nSaída \"alta\" quando urgencia >= 4; saída \"normal\" quando urgencia <= 3.",
+        "height": 260,
+        "width": 300,
+        "color": 5
+      },
+      "id": "9bedadb3-e621-4cf4-9d01-75b4827a387d",
+      "name": "Sticky Note 9bedadb3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        704,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Etapa 6 — Alerta (ramo alta)\nNó Set monta a mensagem de alerta com nome, categoria e resumo antes de gravar.",
+        "height": 240,
+        "width": 300,
+        "color": 2
+      },
+      "id": "bb8c482d-00cf-4378-b173-790f10fd8ce0",
+      "name": "Sticky Note bb8c482d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Etapa 5 — Persistência\nAmbos os ramos gravam na Data table \"solicitacoes\" com os campos do formulário e os quatro campos da classificação.",
+        "height": 320,
+        "width": 320,
+        "color": 6
+      },
+      "id": "6af43e22-8f42-4444-90dd-77b057ad9ed9",
+      "name": "Sticky Note 6af43e22",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        512
+      ]
+    }
+  ],
+  "connections": {
+    "Formulário de Solicitação": {
+      "main": [
+        [
+          {
+            "node": "Classificar Solicitação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar Solicitação": {
+      "main": [
+        [
+          {
+            "node": "Rotear por Urgência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classificar Solicitação",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser de Classificação": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classificar Solicitação",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotear por Urgência": {
+      "main": [
+        [
+          {
+            "node": "Montar Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar Solicitação (Normal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Alerta": {
+      "main": [
+        [
+          {
+            "node": "Gravar Solicitação (Alta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "pinData": {}
+}

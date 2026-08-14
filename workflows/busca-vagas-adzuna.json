@@ -4,17 +4,17 @@
     {
       "parameters": {
         "content": "## 🔎 Busca de vagas Adzuna\n\n**Antes de rodar:**\n1. Registre-se grátis em **developer.adzuna.com**\n2. Cole seu `app_id` e `app_key` no nó **Buscar vagas**\n3. Ajuste cargo e cidade no nó **Parâmetros da busca**\n\n**Tipo de vaga** (no nó Buscar vagas): troque `full_time = 1` por:\n- `part_time = 1` → meio período\n- `contract = 1` → PJ / contrato\n- `permanent = 1` → efetivo / CLT\n\n▶️ Clique em **Test workflow** para rodar.",
-        "height": 340,
+        "height": 404,
         "width": 380,
         "color": 6
       },
-      "id": "6cda4ba4-f4a3-4f86-b892-c71282c233f7",
+      "id": "b6dd9d13-bec7-41fa-a9b8-3cc86e57eca1",
       "name": "Instruções",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        432,
-        96
+        320,
+        -112
       ]
     },
     {
@@ -27,13 +27,13 @@
           ]
         }
       },
-      "id": "943abcdc-fe82-4ee5-bcbc-c654ea2272d5",
+      "id": "940eed77-7d64-4be5-901e-2551ebca725c",
       "name": "Toda manhã às 8h",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        544,
-        496
+        16,
+        464
       ]
     },
     {
@@ -56,13 +56,13 @@
         },
         "options": {}
       },
-      "id": "11d9dde4-67de-4924-9ec3-338abd51d8bf",
+      "id": "fc8e6ad5-1f11-43a9-9ab9-2e6fa06ee32d",
       "name": "Parâmetros da busca",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        752,
-        496
+        224,
+        464
       ]
     },
     {
@@ -73,11 +73,11 @@
           "parameters": [
             {
               "name": "app_id",
-              "value": "bd1e9aa3"
+              "value": "SEU_APP_ID_ADZUNA"
             },
             {
               "name": "app_key",
-              "value": " b07d904d89161fa02a1b3445b96beb16"
+              "value": "SUA_APP_KEY_ADZUNA"
             },
             {
               "name": "what",
@@ -103,13 +103,13 @@
         },
         "options": {}
       },
-      "id": "6a9284d1-d0b6-484a-b4cc-9e82c85046a3",
+      "id": "db3416c2-4fd8-4ded-8d58-6ed84293bf2e",
       "name": "Buscar vagas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        976,
-        496
+        448,
+        464
       ]
     },
     {
@@ -117,13 +117,13 @@
         "fieldToSplitOut": "results",
         "options": {}
       },
-      "id": "7cbe0e73-380e-44df-b861-ff9d976c90c9",
+      "id": "1ec9453b-2a38-4a29-9760-5a158250fab8",
       "name": "Separar vagas",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        1200,
-        496
+        672,
+        464
       ]
     },
     {
@@ -140,17 +140,16 @@
         },
         "options": {}
       },
-      "id": "1522b41d-d8a3-4f4e-83b2-7663ffbba0b7",
+      "id": "a2b87ce4-24a6-4f11-826c-f7dc1e8d50c8",
       "name": "Formatar vaga",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1424,
-        496
+        896,
+        464
       ]
     }
   ],
-  "pinData": {},
   "connections": {
     "Toda manhã às 8h": {
       "main": [
@@ -197,18 +196,10 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "e095f7bf-83ef-4867-803d-da887f29ad94",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "8b6e27a9a4e94f5427e56e90a683c60540935643e8c6f95bb9535ad7c215a519"
-  },
-  "nodeGroups": [],
-  "id": "jKrF1v14xXQtaEs2",
-  "tags": []
+  "pinData": {}
 }
