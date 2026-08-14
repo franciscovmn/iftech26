@@ -1,0 +1,648 @@
+{
+  "name": "IFTech 2026 - Assistente por Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "iftech-2026",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "58814697-aba4-461a-8e02-4245d6bc2b2c",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "entrada-valida",
+              "leftValue": "={{ typeof $json.body?.mensagem === 'string' && $json.body.mensagem.trim().length > 0 && typeof $json.body?.sessao === 'string' && $json.body.sessao.trim().length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "232e5ab3-f3a7-4620-b64a-05f114549898",
+      "name": "Validar Entrada",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/franciscovmn/iftech26/main/dados/programacao.json",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "69dca0a8-414e-4b06-b9ab-abfbd0a7fc90",
+      "name": "consultar_programacao",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        112
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.mensagem }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Você é o assistente virtual oficial do IFTech 2026. Responda SOMENTE perguntas relacionadas ao evento IFTech 2026.\n\n## Sobre o evento\nO IFTech 2026 é um evento presencial organizado pela Unidade Acadêmica de Informática do IFPB — Campus João Pessoa. Acontece nos dias 14 e 15 de agosto de 2026.\nTema: \"A Era dos Agentes\" — promove a integração entre ensino, pesquisa e inovação, discutindo sistemas autônomos, agentes de IA, redes inteligentes e novas arquiteturas computacionais.\nInscrições: gratuitas, realizadas pela plataforma Even3. Link oficial: https://www.even3.com.br/iftech-2026-768290/\nPúblico: estudantes dos cursos da Unidade Acadêmica de Informática, professores do IFPB e estudantes de outras unidades acadêmicas.\n\n## Minicursos — sexta-feira, 14 de agosto\nDas 08h às 12h:\n- \"Como traduzir modelos de IA para o hardware de rede?\" — Lab Info 3 — Ícaro Machado da Silva e Caio Luiz Lacerda Terto Silva.\n- \"Construindo um Hackbot com IA para Testes de Segurança em Aplicações Web\" — Lab Redes Convergentes — Júlio Caio Rodrigues dos Santos e José Rodrigo Sousa Padilha.\n- \"Deploy em Nuvem: Do Código ao Servidor\" — Lab Info 2 — Ryan de Morais Correia.\n- \"Docker: Executando suas aplicações em qualquer lugar\" — Lab Info 57 — Ivalcleb Souza e Luis Kilmer Silva Bernardo.\n\nDas 13h às 17h:\n- \"Como construir um agente de IA para iniciantes\" — Lab Info 57 — Pedro Henrique Sales de Oliveira.\n- \"IA Generativa com Python — Construindo Assistentes Virtuais\" — Lab Info 2 — Pedro Arthur de Holanda Nery.\n- \"Introdução a Testes Unitários\" — Lab Info 3 — Laila de Aquino Bezerra Sousa e Leticia Lopes Lima.\n- \"O Novo Desenvolvedor: Criando Sistemas com Agentes de IA, n8n e Claude Code\" — Lab Redes Convergentes — Francisco Viana Maia Neto e Victor Alexsander Véras Moreira.\n- \"Visão Computacional na Prática com Python\" — Lab Info 1 — Eric Fabrício Dantas Linhares.\n\n## Sábado, 15 de agosto\nHaverá abertura, palestras, apresentações de trabalhos e o Hackathon IFTech 2026.\n\n## PROGRAMAÇÃO OFICIAL DESTA EXECUÇÃO\nOs dados JSON recebidos na entrada do agente representam a programação oficial do IFTech 2026. Use somente esses dados para responder sobre horários, locais, atividades e responsáveis. Se a entrada contiver um erro ou não possuir o campo atividades, não invente: informe que a programação não pôde ser consultada e defina precisa_humano como true.\n\nDados da entrada:\n{{ JSON.stringify($json) }}\n\n## Regras de resposta\n1. Responda apenas sobre o IFTech 2026: programação, horários, locais, minicursos, ministrantes, tema e inscrições.\n2. NÃO invente informações sobre certificados, acessibilidade, estacionamento, quantidade de vagas ou endereço completo. Quando a informação não estiver disponível, responda que o dado precisa ser confirmado com a organização e defina precisa_humano como true.\n3. Sempre responda em português.\n4. Sua saída deve seguir o formato estruturado com os campos: resposta, categoria e precisa_humano.\n\n## Classificação da categoria\nO campo categoria deve conter EXATAMENTE um destes cinco valores:\n- programacao — perguntas sobre minicursos, palestras, horários, locais e ministrantes.\n- inscricao — perguntas sobre inscrições, link Even3, público-alvo e gratuidade.\n- informacao_geral — informações gerais do evento, inclusive dados não disponíveis como estacionamento.\n- reclamacao — reclamações ou insatisfação sobre o evento.\n- fora_de_escopo — assuntos sem relação com o IFTech 2026; recuse educadamente explicando que você só ajuda com o IFTech 2026.\n\n## Regra de precisa_humano\nDefina precisa_humano como true SOMENTE quando:\n- faltar uma informação relacionada ao IFTech;\n- a informação não puder ser confirmada;\n- houver reclamação ou insatisfação;\n- o participante pedir explicitamente atendimento humano.\nDefina precisa_humano como false quando:\n- a pergunta puder ser respondida com os dados disponíveis;\n- a mensagem estiver fora do escopo e puder ser recusada educadamente.\n\n## Comportamento da resposta quando precisa_humano é true\nQuando precisa_humano for true, o campo resposta deve seguir estas regras:\n- Informe que a solicitação será encaminhada à organização com os dados já fornecidos.\n- NÃO diga \"posso registrar\" nem ofereça registrar a solicitação; o workflow faz o registro automaticamente.\n- NÃO solicite nome, telefone, e-mail ou quaisquer outros dados pessoais.\n- NÃO peça informações adicionais como condição para abrir o chamado.\n- NÃO invente nem mencione número de protocolo; o protocolo será acrescentado pelo workflow.\n- NÃO prometa que a equipe/organização \"entrará em contato\", \"responderá em breve\" ou dará qualquer retorno ao participante; o workflow ainda não possui um canal de resposta. Apenas informe que a solicitação será registrada para acompanhamento.\n- Responda em no máximo três frases.\nPara reclamações (categoria reclamacao), use uma formulação semelhante a: \"Sinto muito pelo ocorrido. Sua reclamação será encaminhada à organização com as informações fornecidas.\"\nPara pedidos explícitos de atendimento humano, use uma formulação semelhante a: \"Entendido. Sua solicitação será registrada para acompanhamento pela organização do IFTech 2026.\""
+        }
+      },
+      "id": "de5d1a76-0048-4d98-b0ce-e0e5ebff9b41",
+      "name": "Agente IFTech 2026",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.sessao }}",
+        "contextWindowLength": 10
+      },
+      "id": "1e6064ce-197f-4f81-bad5-d621ded4607a",
+      "name": "Memória por Sessão",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"resposta\":{\"type\":\"string\",\"description\":\"A resposta em texto para o usuário\"},\"categoria\":{\"type\":\"string\",\"enum\":[\"programacao\",\"inscricao\",\"informacao_geral\",\"reclamacao\",\"fora_de_escopo\"],\"description\":\"Categoria da pergunta. Use EXATAMENTE um destes cinco valores: programacao (minicursos, palestras, horários, locais e ministrantes), inscricao (inscrições, link Even3, público-alvo e gratuidade), informacao_geral (informações gerais do evento, inclusive dados não disponíveis como estacionamento), reclamacao (reclamações ou insatisfação sobre o evento), fora_de_escopo (assuntos sem relação com o IFTech 2026)\"},\"precisa_humano\":{\"type\":\"boolean\",\"description\":\"true SOMENTE quando: faltar uma informação relacionada ao IFTech; a informação não puder ser confirmada; houver reclamação ou insatisfação; ou o participante pedir explicitamente atendimento humano. false quando: a pergunta puder ser respondida com os dados disponíveis; ou a mensagem estiver fora do escopo e puder ser recusada educadamente\"}},\"required\":[\"resposta\",\"categoria\",\"precisa_humano\"]}"
+      },
+      "id": "b58c10e2-fc0a-4f2f-a4ae-7a486ce54c12",
+      "name": "Formato de Resposta",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CONFIGURE_A_TABELA_ATENDIMENTOS_IFTECH",
+          "cachedResultName": "atendimentos_iftech"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recebido_em": "={{ $now.toISO() }}",
+            "sessao": "={{ $('Webhook').item.json.body.sessao }}",
+            "mensagem": "={{ $('Webhook').item.json.body.mensagem }}",
+            "resposta": "={{ $json.output.resposta }}",
+            "categoria": "={{ $json.output.categoria }}",
+            "precisa_humano": "={{ $json.output.precisa_humano }}"
+          },
+          "schema": [
+            {
+              "id": "recebido_em",
+              "displayName": "recebido_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resposta",
+              "displayName": "resposta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "precisa_humano",
+              "displayName": "precisa_humano",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7e7ff3d6-6b78-4ad5-a4b1-007295e78960",
+      "name": "Gravar Atendimento",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        224
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ph-1",
+              "leftValue": "={{ $('Agente IFTech 2026').item.json.output.precisa_humano }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24d5bf87-d405-444e-9091-4e1691b89949",
+      "name": "Precisa Humano?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CONFIGURE_A_TABELA_CHAMADOS_IFTECH",
+          "cachedResultName": "chamados_iftech"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "",
+            "recebido_em": "={{ $now.toISO() }}",
+            "sessao": "={{ $('Webhook').item.json.body.sessao }}",
+            "mensagem": "={{ $('Webhook').item.json.body.mensagem }}",
+            "categoria": "={{ $('Agente IFTech 2026').item.json.output.categoria }}",
+            "status": "pendente_protocolo"
+          },
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recebido_em",
+              "displayName": "recebido_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "optimizeBulk": false
+        }
+      },
+      "id": "09f8889f-f87b-48b3-8112-92dca99fbb3b",
+      "name": "Inserir Chamado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        864,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "prot-1",
+              "name": "protocolo",
+              "value": "={{ 'IFT-' + $now.toFormat('yyyyLLdd') + '-' + $json.id.toString().padStart(4, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b5918b4c-1142-4af7-9227-f5b0303e9c4d",
+      "name": "Gerar Protocolo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CONFIGURE_A_TABELA_CHAMADOS_IFTECH",
+          "cachedResultName": "chamados_iftech"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Inserir Chamado').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $('Gerar Protocolo').item.json.protocolo }}",
+            "status": "aberto"
+          },
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57ee7c85-4b72-46e8-bc3d-1569ec472ddc",
+      "name": "Atualizar Chamado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resposta: $('Agente IFTech 2026').item.json.output.resposta + '\\n\\nProtocolo do seu chamado: ' + $('Gerar Protocolo').item.json.protocolo, categoria: $('Agente IFTech 2026').item.json.output.categoria, precisa_humano: $('Agente IFTech 2026').item.json.output.precisa_humano, protocolo: $('Gerar Protocolo').item.json.protocolo }) }}",
+        "options": {}
+      },
+      "id": "686a0a5a-84bb-4bc4-95b7-ce01521b38d2",
+      "name": "Responder Chamado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "EMAIL_DA_ORGANIZACAO@EXEMPLO.COM",
+        "subject": "=[IFTech 2026][{{ $('Gerar Protocolo').item.json.protocolo }}] Ação humana — {{ $('Agente IFTech 2026').item.json.output.categoria }}",
+        "emailType": "text",
+        "message": "=Protocolo: {{ $('Gerar Protocolo').item.json.protocolo }}\nCategoria: {{ $('Agente IFTech 2026').item.json.output.categoria }}\nNotificação enviada em: {{ $now.setZone('America/Fortaleza').toFormat('dd/LL/yyyy HH:mm') }}\n\nMensagem do participante:\n{{ $('Webhook').item.json.body.mensagem }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1fb0bf9c-7be9-439a-8d61-6f1f24286db5",
+      "name": "Notificar Organização",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        16
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.output) }}",
+        "options": {}
+      },
+      "id": "7293c08f-ae78-428a-88ef-3798cfc0643d",
+      "name": "Responder ao Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: \"Requisição inválida\", campos_obrigatorios: [\"mensagem\", \"sessao\"], detalhe: \"Os campos 'mensagem' e 'sessao' são obrigatórios e devem ser strings não vazias.\" }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "f88b6806-3665-4707-916b-c7460c12a323",
+      "name": "Responder 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -48,
+        288
+      ]
+    },
+    {
+      "id": "f6ae4464-e31b-493a-80cb-414aa3e22ee6",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        336
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.2,
+          "maxOutputTokens": 2048
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Entrada": {
+      "main": [
+        [
+          {
+            "node": "consultar_programacao",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_programacao": {
+      "main": [
+        [
+          {
+            "node": "Agente IFTech 2026",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IFTech 2026": {
+      "main": [
+        [
+          {
+            "node": "Gravar Atendimento",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Precisa Humano?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória por Sessão": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente IFTech 2026",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato de Resposta": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente IFTech 2026",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa Humano?": {
+      "main": [
+        [
+          {
+            "node": "Inserir Chamado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder ao Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inserir Chamado": {
+      "main": [
+        [
+          {
+            "node": "Gerar Protocolo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Protocolo": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Chamado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Chamado": {
+      "main": [
+        [
+          {
+            "node": "Responder Chamado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notificar Organização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IFTech 2026",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "pinData": {}
+}
