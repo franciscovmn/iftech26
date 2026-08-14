@@ -1,0 +1,258 @@
+{
+  "evento": "IFTech 2026",
+  "fonte": "https://www.even3.com.br/iftech-2026-768290/",
+  "atualizado_em": "2026-08-14",
+  "modalidade": "presencial",
+  "local_geral": "IFPB — Campus João Pessoa",
+  "cidade": "João Pessoa",
+  "estado": "Paraíba",
+  "tema": "Era dos Agentes",
+  "organizacao": "Unidade Acadêmica de Informática",
+  "inscricao": {
+    "gratuita": true,
+    "plataforma": "Even3",
+    "inicio": "2026-08-07",
+    "fim": "2026-08-15",
+    "publicos": [
+      "Estudantes do IFPB — cursos da Unidade Acadêmica de Informática",
+      "Professores do IFPB",
+      "Estudantes do IFPB — cursos de outras unidades acadêmicas"
+    ]
+  },
+  "observacoes": [
+    "A fonte pública não informa regras de certificado, estacionamento, acessibilidade ou endereço completo.",
+    "Quando um dado não estiver presente, orientar o participante a confirmar com a organização."
+  ],
+  "atividades": [
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "08:00",
+      "fim": "12:00",
+      "titulo": "Como traduzir modelos de IA para o hardware de rede? Um roteiro prático de desenvolvimento de In-Network ML.",
+      "tipo": "Minicurso",
+      "local": "Lab Info 3",
+      "responsaveis": ["Ícaro Machado da Silva", "Caio Luiz Lacerda Terto Silva"],
+      "descricao": "Conceitos fundamentais de In-Network Machine Learning, histórico, estado da arte, aplicações, ferramentas de mapeamento e prática em laboratório."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "08:00",
+      "fim": "12:00",
+      "titulo": "Construindo um Hackbot com IA para Testes de Segurança em Aplicações Web",
+      "tipo": "Minicurso",
+      "local": "Lab Redes Convergentes",
+      "responsaveis": ["Júlio Caio Rodrigues dos Santos", "José Rodrigo Sousa Padilha"],
+      "descricao": "Agentes de IA aplicados à segurança ofensiva, uso de ferramentas externas e automação de reconhecimento e validação de vulnerabilidades, com destaque para limitações e supervisão humana."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "08:00",
+      "fim": "12:00",
+      "titulo": "Deploy em Nuvem: Do Código ao Servidor",
+      "tipo": "Minicurso",
+      "local": "Lab Info 2",
+      "responsaveis": ["Ryan de Morais Correia"],
+      "descricao": "Conceitos e práticas de deployment em nuvem, plataforma AWS, tipos de deploy, configuração de ambientes e ferramentas de automação."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "08:00",
+      "fim": "12:00",
+      "titulo": "Docker: Executando suas aplicações em qualquer lugar",
+      "tipo": "Minicurso",
+      "local": "Lab Info 57",
+      "responsaveis": ["Ivalcleb Souza", "Luis Kilmer Silva Bernardo"],
+      "descricao": "Fundamentos de containers, imagens, virtualização leve, portabilidade e isolamento de aplicações, com prática de criação de containers e introdução ao Docker Compose."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "Como construir um agente de IA para iniciantes",
+      "tipo": "Minicurso",
+      "local": "Lab Info 57",
+      "responsaveis": ["Pedro Henrique Sales de Oliveira"],
+      "descricao": "Criação simplificada de agentes de inteligência artificial utilizando ferramentas no-code e low-code."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "IA Generativa com Python — Construindo Assistentes Virtuais",
+      "tipo": "Minicurso",
+      "local": "Lab Info 2",
+      "responsaveis": ["Pedro Arthur de Holanda Nery"],
+      "descricao": "Construção prática e incremental de um assistente virtual com Python, usando ferramentas gratuitas e ambientes online, sem instalação local."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "Introdução a Testes Unitários: Como escrever e aplicar testes unitários para garantir a qualidade do software",
+      "tipo": "Minicurso",
+      "local": "Lab Info 3",
+      "responsaveis": ["Laila de Aquino Bezerra Sousa", "Leticia Lopes Lima"],
+      "descricao": "Fundamentos de testes unitários, pirâmide de testes e TDD, com Vue.js, Vitest e Vue Test Utils no frontend e Python, Pytest e Unittest no backend."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "O Novo Desenvolvedor: Criando Sistemas com Agentes de IA, n8n e Claude Code",
+      "tipo": "Minicurso",
+      "local": "Lab Redes Convergentes",
+      "responsaveis": ["Francisco Viana Maia Neto", "Victor Alexsander Véras Moreira"],
+      "descricao": "Automação inteligente de processos com n8n e Claude Code, incluindo workflows, integração com LLMs via API e uso de IA generativa no desenvolvimento e depuração de automações."
+    },
+    {
+      "data": "2026-08-14",
+      "dia_semana": "sexta-feira",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "Visão computacional na Prática com Python",
+      "tipo": "Minicurso",
+      "local": "Lab Info 1",
+      "responsaveis": ["Eric Fabrício Dantas Linhares"],
+      "descricao": "Introdução prática à visão computacional por meio do desenvolvimento de um contador de dedos em Python."
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "07:30",
+      "fim": "08:00",
+      "titulo": "Abertura do evento",
+      "tipo": "Abertura",
+      "local": "Auditório José Marques",
+      "responsaveis": []
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "08:00",
+      "fim": "08:30",
+      "titulo": "Homenagem aos Professores da UAI",
+      "tipo": "Homenagem",
+      "local": "Auditório José Marques",
+      "responsaveis": []
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "08:30",
+      "fim": "09:30",
+      "titulo": "Failover de UPF em Ambientes Edge: Desafios, Estratégias e Oportunidades",
+      "tipo": "Palestra",
+      "local": "Auditório José Marques",
+      "responsaveis": ["Flávio Geraldo Coelho Rocha"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "Bem-te-vejo: Connecting people and mental health professionals to promote care in the face of depression signs",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Damires Souza", "Alex Cunha", "Yago Aguiar"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "Oxe, que top!: Um dataset de variação linguística Nordertinês e Geração Z para avaliação de LLMs em Português Brasileiro",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Damires Souza", "Alex Cunha", "Maria Clara Ramalho Medeiros"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "DespesasGovPB: um conjunto de dados estruturado sobre despesas públicas do Governo da Paraíba",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Damires Souza", "Alex Cunha", "Ricardo Anastacio de Souza"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "Explorando Modelos de Linguagem na fase de triagem em Revisões Sistemáticas da Literatura",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Damires Souza"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "In-Kernel Machine Learning for Traffic Classification",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["José Galvão", "Leandro Almeida"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "Lançamento do livro Explorando o mundo do Pensamento Computacional e da Robótica Educacional",
+      "tipo": "Exposição",
+      "local": "Hall de entrada",
+      "responsaveis": ["Severino Paiva"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "MS-DevEx: Software Developer Experience Platform",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Heremita Lira", "Janiffer dos Santos"]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "09:30",
+      "fim": "10:00",
+      "titulo": "Unlocking IP SLA in programmable data planes",
+      "tipo": "Apresentação de Trabalho",
+      "local": "Hall de entrada",
+      "responsaveis": ["Leandro Almeida", "Paulo Ditarso Maciel Jr."]
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "10:00",
+      "fim": "11:00",
+      "titulo": "Especificar caro, implementar barato: desenvolvimento de software dirigido por especificação com agentes",
+      "tipo": "Palestra",
+      "local": "Auditório José Marques",
+      "responsaveis": ["Carlos Eduardo Batista"],
+      "descricao": "Panorama do desenvolvimento assistido por agentes e dirigido por especificação, com foco em especificação executável, verificação, contexto de projeto e evidências sobre produtividade."
+    },
+    {
+      "data": "2026-08-15",
+      "dia_semana": "sábado",
+      "inicio": "13:00",
+      "fim": "17:00",
+      "titulo": "Hackathon IFTech 2026",
+      "tipo": "Competição",
+      "local": "Auditório José Marques",
+      "responsaveis": ["Jaildo Tavares Pequeno"]
+    }
+  ]
+}
