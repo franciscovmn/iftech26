@@ -1,0 +1,214 @@
+{
+  "name": "Busca de Vagas - Adzuna",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🔎 Busca de vagas Adzuna\n\n**Antes de rodar:**\n1. Registre-se grátis em **developer.adzuna.com**\n2. Cole seu `app_id` e `app_key` no nó **Buscar vagas**\n3. Ajuste cargo e cidade no nó **Parâmetros da busca**\n\n**Tipo de vaga** (no nó Buscar vagas): troque `full_time = 1` por:\n- `part_time = 1` → meio período\n- `contract = 1` → PJ / contrato\n- `permanent = 1` → efetivo / CLT\n\n▶️ Clique em **Test workflow** para rodar.",
+        "height": 340,
+        "width": 380,
+        "color": 6
+      },
+      "id": "6cda4ba4-f4a3-4f86-b892-c71282c233f7",
+      "name": "Instruções",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "943abcdc-fe82-4ee5-bcbc-c654ea2272d5",
+      "name": "Toda manhã às 8h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4e5f6a7-0001-4000-8000-000000000001",
+              "name": "cargo",
+              "value": "desenvolvedor",
+              "type": "string"
+            },
+            {
+              "id": "d4e5f6a7-0002-4000-8000-000000000002",
+              "name": "cidade",
+              "value": "João Pessoa",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11d9dde4-67de-4924-9ec3-338abd51d8bf",
+      "name": "Parâmetros da busca",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.adzuna.com/v1/api/jobs/br/search/1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "app_id",
+              "value": "bd1e9aa3"
+            },
+            {
+              "name": "app_key",
+              "value": " b07d904d89161fa02a1b3445b96beb16"
+            },
+            {
+              "name": "what",
+              "value": "={{ $json.cargo }}"
+            },
+            {
+              "name": "where",
+              "value": "={{ $json.cidade }}"
+            },
+            {
+              "name": "full_time",
+              "value": "1"
+            },
+            {
+              "name": "results_per_page",
+              "value": "10"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6a9284d1-d0b6-484a-b4cc-9e82c85046a3",
+      "name": "Buscar vagas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        976,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "id": "7cbe0e73-380e-44df-b861-ff9d976c90c9",
+      "name": "Separar vagas",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5f6a7b8-0001-4000-8000-000000000001",
+              "name": "vaga",
+              "value": "=💼 {{ $json.title }}\n🏢 {{ $json.company.display_name }}\n📍 {{ $json.location.display_name }}\n💰 {{ $json.salary_min ? 'A partir de R$ ' + Math.round($json.salary_min) : 'Salário não informado' }}\n🔗 {{ $json.redirect_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1522b41d-d8a3-4f4e-83b2-7663ffbba0b7",
+      "name": "Formatar vaga",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        496
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Toda manhã às 8h": {
+      "main": [
+        [
+          {
+            "node": "Parâmetros da busca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parâmetros da busca": {
+      "main": [
+        [
+          {
+            "node": "Buscar vagas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar vagas": {
+      "main": [
+        [
+          {
+            "node": "Separar vagas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar vagas": {
+      "main": [
+        [
+          {
+            "node": "Formatar vaga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e095f7bf-83ef-4867-803d-da887f29ad94",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b6e27a9a4e94f5427e56e90a683c60540935643e8c6f95bb9535ad7c215a519"
+  },
+  "nodeGroups": [],
+  "id": "jKrF1v14xXQtaEs2",
+  "tags": []
+}
